@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101714" />
+    <meta name="description" content="A secure Node.js and Express REST API starter with JWT authentication and task management." />
+    <title>Taskline API — Node.js REST starter</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Taskline API home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>taskline<span class="brand-suffix">.api</span></span></a>
+        <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#endpoints">Endpoints</a><a href="#quickstart">Quick start</a></nav>
+        <a class="top-link" href="#endpoints">API guide <span aria-hidden="true">↘</span></a>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> NODE.JS · EXPRESS · SQLITE</div>
+            <h1>A sturdy start<br />for your <span>next API.</span></h1>
+            <p class="hero-lede">Authentication, validation, and task management already wired together. A small REST API starter you can understand, run, and build on.</p>
+            <div class="hero-actions"><a class="button button-primary" href="#quickstart">Get started <span aria-hidden="true">↓</span></a><a class="button button-quiet" href="#endpoints">Explore endpoints <span aria-hidden="true">→</span></a></div>
+            <div class="status-line"><span id="health-dot" class="status-dot"></span><span id="health-label">Checking API status…</span><span class="status-separator">/</span><code>GET /health</code></div>
+          </div>
+          <div class="hero-visual" aria-label="Sample API response">
+            <div class="orb orb-one"></div><div class="orb orb-two"></div>
+            <div class="code-window">
+              <div class="window-bar"><div class="window-dots"><i></i><i></i><i></i></div><span>response.json</span><span class="window-lang">JSON</span></div>
+              <div class="request-row"><span class="method-pill">GET</span><span>/api/tasks</span><span class="response-ok">200 OK</span></div>
+              <pre><code><span class="code-muted">{</span>
+  <span class="code-key">"data"</span>: <span class="code-muted">[</span>
+    <span class="code-muted">{</span>
+      <span class="code-key">"id"</span>: <span class="code-number">12</span>,
+      <span class="code-key">"title"</span>: <span class="code-string">"Ship something useful"</span>,
+      <span class="code-key">"done"</span>: <span class="code-bool">false</span>
+    <span class="code-muted">}</span>
+  <span class="code-muted">]</span>,
+  <span class="code-key">"pagination"</span>: <span class="code-muted">{</span> <span class="code-key">"page"</span>: <span class="code-number">1</span>, <span class="code-key">"total"</span>: <span class="code-number">12</span> <span class="code-muted">}</span>
+<span class="code-muted">}</span></code></pre>
+              <div class="window-foot"><span><span class="tiny-check">✓</span> Your data, scoped to you</span><span>JWT protected</span></div>
+            </div>
+            <div class="float-chip"><span class="chip-icon">✳</span><span><strong>Secure by default</strong><small>Access + rotating refresh tokens</small></span></div>
+          </div>
+        </section>
+
+        <section class="metrics" aria-label="Project highlights"><div><strong>13</strong><span>API tests passing</span></div><div><strong>JWT</strong><span>Access &amp; refresh tokens</span></div><div><strong>SQLite</strong><span>Zero-setup database</span></div><div><strong>Ready</strong><span>Validation &amp; security</span></div></section>
+
+        <section class="section features-section" id="features">
+          <div class="section-heading"><div><div class="eyebrow">THE FOUNDATION</div><h2>The useful parts, already done.</h2></div><p>Keep the pieces you need. Shape the rest around your product.</p></div>
+          <div class="feature-grid">
+            <article class="feature-card"><div class="feature-icon icon-auth">⌘</div><h3>Authentication that rotates</h3><p>Passwords are hashed. Refresh tokens are stored as hashes and can only be used once.</p><span class="feature-tag">bcrypt · JWT</span></article>
+            <article class="feature-card"><div class="feature-icon icon-validate">⌁</div><h3>Clear, strict validation</h3><p>Zod checks request data and returns actionable field errors before it reaches your routes.</p><span class="feature-tag">Zod · Express 5</span></article>
+            <article class="feature-card"><div class="feature-icon icon-access">◎</div><h3>Private by ownership</h3><p>Users only see and change their own tasks. Admin routes have a separate role check.</p><span class="feature-tag">RBAC · SQLite</span></article>
+          </div>
+        </section>
+
+        <section class="section endpoints-section" id="endpoints">
+          <div class="section-heading"><div><div class="eyebrow">API SURFACE</div><h2>Small and predictable.</h2></div><p>Every route returns JSON, with consistent errors and sensible status codes.</p></div>
+          <div class="endpoint-panel">
+            <div class="endpoint-group"><div class="group-label">AUTH</div>
+              <div class="endpoint-row"><span class="method get">GET</span><code>/health</code><span>Service status</span><b>Public</b></div>
+              <div class="endpoint-row"><span class="method post">POST</span><code>/api/auth/register</code><span>Create an account</span><b>Public</b></div>
+              <div class="endpoint-row"><span class="method post">POST</span><code>/api/auth/login</code><span>Sign in</span><b>Public</b></div>
+              <div class="endpoint-row"><span class="method post">POST</span><code>/api/auth/refresh</code><span>Rotate token pair</span><b>Public</b></div>
+              <div class="endpoint-row"><span class="method post">POST</span><code>/api/auth/logout</code><span>Revoke refresh token</span><b>Public</b></div>
+              <div class="endpoint-row"><span class="method get">GET</span><code>/api/auth/me</code><span>Current user</span><b class="secured">Bearer</b></div>
+            </div>
+            <div class="endpoint-group"><div class="group-label">TASKS</div>
+              <div class="endpoint-row"><span class="method get">GET</span><code>/api/tasks</code><span>List your tasks</span><b class="secured">Bearer</b></div>
+              <div class="endpoint-row"><span class="method post">POST</span><code>/api/tasks</code><span>Create a task</span><b class="secured">Bearer</b></div>
+              <div class="endpoint-row"><span class="method patch">PATCH</span><code>/api/tasks/:id</code><span>Update a task</span><b class="secured">Bearer</b></div>
+              <div class="endpoint-row"><span class="method delete">DELETE</span><code>/api/tasks/:id</code><span>Delete a task</span><b class="secured">Bearer</b></div>
+              <div class="endpoint-row"><span class="method get">GET</span><code>/api/admin/users</code><span>List users &amp; task counts</span><b class="admin">Admin</b></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="quickstart" id="quickstart">
+          <div class="quick-copy"><div class="eyebrow">UP AND RUNNING</div><h2>Your next API starts here.</h2><p>Set your JWT secrets in <code>.env</code>, then start the server. The database is created automatically.</p><a href="/health" class="health-link">Check the live health endpoint <span aria-hidden="true">↗</span></a></div>
+          <div class="terminal"><div class="terminal-head"><span><i></i><i></i><i></i></span><small>TERMINAL</small></div><pre><code><span class="prompt">$</span> npm install
+<span class="prompt">$</span> copy .env.example .env
+<span class="prompt">$</span> npm start
+
+<span class="terminal-success">✓</span> API listening on http://localhost:4000</code></pre></div>
+        </section>
+      </main>
+      <footer><a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>taskline<span class="brand-suffix">.api</span></span></a><span>Node.js + Express REST API starter</span><a href="#">Back to top ↑</a></footer>
+    </div>
+  </body>
+</html>

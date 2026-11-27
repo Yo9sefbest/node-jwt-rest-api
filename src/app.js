@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('node:path');
 const helmet = require('helmet');
 const cors = require('cors');
 const config = require('./config');
@@ -16,6 +17,9 @@ app.get('/health', (req, res) => res.json({ status: 'ok', uptime: Math.round(pro
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/admin', require('./routes/admin'));
+
+// Serve the project landing page and any other public assets from the project root.
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use(notFound);
 app.use(errorHandler);

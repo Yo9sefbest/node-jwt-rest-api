@@ -25,6 +25,21 @@ test('health check works without a token', async () => {
   assert.equal(res.body.status, 'ok');
 });
 
+test('project landing page and assets are served from the root', async () => {
+  const page = await request(app).get('/');
+  assert.equal(page.status, 200);
+  assert.match(page.headers['content-type'], /text\/html/);
+  assert.match(page.text, /A sturdy start/);
+
+  const stylesheet = await request(app).get('/styles.css');
+  assert.equal(stylesheet.status, 200);
+  assert.match(stylesheet.headers['content-type'], /text\/css/);
+
+  const script = await request(app).get('/app.js');
+  assert.equal(script.status, 200);
+  assert.match(script.headers['content-type'], /javascript/);
+});
+
 test('register returns user and tokens, and never exposes the password hash', async () => {
   const body = await register('Ada@Example.com', 'Ada');
   assert.equal(body.user.email, 'ada@example.com'); // normalised to lower case

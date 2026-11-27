@@ -1,99 +1,137 @@
 # node-jwt-rest-api
 
-I regulary use this api a lot, so I decided to upload it
+I built this as a small tasks API I could reuse in my own projects. It gives me a place to start with the parts I usually need first: accounts, JWT authentication, private tasks, input validation, and a SQLite database.
 
-It's a clean, production-style REST API starter in **Node.js + Express** with secure JWT authentication (access + rotating refresh tokens), role-based access control, validated CRUD endpoints and an automated test suite.
+The project also serves a simple landing page at `/`. The API is built with Node.js and Express, and the tests use an in-memory database so they don't touch the local data file.
 
-It's a small "tasks" app on purpose: the interesting part is the structure and security, which you can reuse for any backend.
+## What it includes
 
-## Features
+- Account registration, login, logout, and a `/me` endpoint
+- Short-lived access tokens and one-time refresh-token rotation
+- Password hashing with bcrypt; passwords are limited to bcrypt's 72-byte maximum
+- Refresh tokens stored as SHA-256 hashes
+- User and admin roles; the email configured in `ADMIN_EMAIL` gets the admin role when registering
+- Task creation, listing, editing, and deletion, with pagination and a `done` filter
+- Ownership checks so users can only access their own tasks
+- Request validation with Zod and JSON error responses
+- Helmet security headers, configurable CORS, a 100 KB request-body limit, and rate limiting on registration, login, and refresh
+- A small browser landing page and a health endpoint
 
-- **Auth**: register, login, `/me`, logout, refresh-token rotation (each refresh token works once)
-- **Password safety**: bcrypt hashing, UTF-8 password size limited to bcrypt's 72-byte maximum, identical error for unknown email vs wrong password
-- **Refresh tokens stored hashed** (SHA-256), so a leaked database cannot be used to log in
-- **Roles**: `user` and `admin` (the email set in `ADMIN_EMAIL` becomes admin on registration)
-- **Tasks CRUD** with pagination and a `done` filter; users can only access their own tasks
-- **Validation** with Zod: clear `400` responses that list every invalid field
-- **Hardening**: Helmet headers, CORS allow-list, request size limit, rate limiting on auth routes
-- **Consistent JSON errors** for validation, auth, 404 and malformed JSON
-- **11 automated tests** (`npm test`), using an in-memory database
+## Run it locally
 
-## Quick start
+You need Node.js 22 or newer. Clone the repository, install the dependencies, and create a local `.env` file:
 
-```bash
+```sh
 git clone https://github.com/<your-username>/node-jwt-rest-api.git
 cd node-jwt-rest-api
 npm install
-cp .env.example .env      # set the two JWT secrets (command inside the file)
+cp .env.example .env
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env` for the copy step.
+
+Open `.env` and replace both JWT secret placeholders with different, long random values. One way to generate a value is:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Then start the API:
+
+```sh
 npm start
 ```
 
-The API runs on `http://localhost:4000`. The SQLite database is created automatically in `./data/`.
+By default, the landing page is at [http://localhost:4000](http://localhost:4000) and the health endpoint is at [http://localhost:4000/health](http://localhost:4000/health). The SQLite database is created at `./data/api.db` the first time the server starts.
 
-## Endpoints
+To run the test suite:
 
-| Method | Route | Auth | Description |
+```sh
+npm test
+```
+
+## Configuration
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `PORT` | `4000` | Port for the HTTP server |
+| `JWT_ACCESS_SECRET` | Required | Secret used to sign access tokens |
+| `JWT_REFRESH_SECRET` | Required | Different secret used to sign refresh tokens |
+| `ACCESS_TTL` | `15m` | Access-token lifetime |
+| `REFRESH_TTL` | `7d` | Refresh-token lifetime |
+| `ADMIN_EMAIL` | Empty | Registrations using this email receive the `admin` role |
+| `CORS_ORIGIN` | `*` in code; `.env.example` sets `http://localhost:3000` | Allowed browser origin(s), comma-separated |
+| `DB_PATH` | `./data/api.db` | SQLite database path; set to `:memory:` for an in-memory database |
+| `BCRYPT_ROUNDS` | `12` | bcrypt cost factor |
+
+Keep `.env` private. It is ignored by Git; `.env.example` is safe to commit and documents the available settings.
+
+## API routes
+
+Protected routes expect an access token in the `Authorization` header:
+
+```http
+Authorization: Bearer <access-token>
+```
+
+| Method | Route | Access | Description |
 | --- | --- | --- | --- |
-| GET | `/health` | no | Health check |
-| POST | `/api/auth/register` | no | `{ email, name, password }` returns user + tokens |
-| POST | `/api/auth/login` | no | `{ email, password }` returns user + tokens |
-| POST | `/api/auth/refresh` | no | `{ refreshToken }` returns a new token pair |
-| POST | `/api/auth/logout` | no | `{ refreshToken }` revokes it |
-| GET | `/api/auth/me` | Bearer | Current user |
-| GET | `/api/tasks?page=1&limit=20&done=false` | Bearer | List your tasks |
-| POST | `/api/tasks` | Bearer | `{ title, description?, done? }` |
-| GET | `/api/tasks/:id` | Bearer | One task |
-| PATCH | `/api/tasks/:id` | Bearer | Update any of `title`, `description`, `done` |
-| DELETE | `/api/tasks/:id` | Bearer | Delete a task |
-| GET | `/api/admin/users` | Bearer (admin) | All users with task counts |
+| GET | `/health` | Public | Health check |
+| POST | `/api/auth/register` | Public | Register with `{ "email", "name", "password" }` |
+| POST | `/api/auth/login` | Public | Log in with `{ "email", "password" }` |
+| POST | `/api/auth/refresh` | Public | Exchange `{ "refreshToken" }` for a new token pair |
+| POST | `/api/auth/logout` | Public | Revoke `{ "refreshToken" }` |
+| GET | `/api/auth/me` | Signed in | Get the current user |
+| GET | `/api/tasks?page=1&limit=20&done=false` | Signed in | List your tasks; `done` is optional |
+| POST | `/api/tasks` | Signed in | Create a task with `{ "title", "description?", "done?" }` |
+| GET | `/api/tasks/:id` | Signed in | Get one of your tasks |
+| PATCH | `/api/tasks/:id` | Signed in | Update `title`, `description`, or `done` |
+| DELETE | `/api/tasks/:id` | Signed in | Delete one of your tasks |
+| GET | `/api/admin/users` | Admin | List users and their task counts |
 
-## Try it with curl
+The access and refresh token lifetimes can be changed with `ACCESS_TTL` and `REFRESH_TTL`. A refresh token is single-use: after a successful refresh, the old token is revoked. Logging out revokes the supplied refresh token.
 
-```bash
-# Register
-curl -s -X POST localhost:4000/api/auth/register \
+## Try a request
+
+After starting the server, register an account:
+
+```sh
+curl -X POST http://localhost:4000/api/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"email":"me@example.com","name":"Me","password":"password123"}'
+```
 
-# Use the accessToken from the response
-TOKEN="paste-access-token-here"
+Copy the `accessToken` from the response and use it to create a task:
 
-curl -s -X POST localhost:4000/api/tasks \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+```sh
+curl -X POST http://localhost:4000/api/tasks \
+  -H 'Authorization: Bearer <access-token>' \
+  -H 'Content-Type: application/json' \
   -d '{"title":"Ship the demo"}'
-
-curl -s localhost:4000/api/tasks -H "Authorization: Bearer $TOKEN"
 ```
 
-## How the tokens work
+Then list your tasks:
 
-1. Login returns a short-lived **access token** (15 minutes by default) and a long-lived **refresh token** (7 days).
-2. Send the access token as `Authorization: Bearer <token>` on every request.
-3. When it expires, call `/api/auth/refresh` with the refresh token. You get a new pair, and the old refresh token stops working.
-4. Call `/api/auth/logout` to revoke a refresh token.
-
-## Project structure
-
+```sh
+curl http://localhost:4000/api/tasks \
+  -H 'Authorization: Bearer <access-token>'
 ```
+
+## Project layout
+
+```text
 src/
-  server.js            starts the HTTP server
-  app.js               Express app: security middleware + routes
-  config.js            environment variables (fails fast if secrets are missing)
-  db.js                SQLite connection and schema
-  middleware/
-    auth.js            requireAuth, requireRole
-    validate.js        Zod validation
-    errors.js          HttpError, 404 and error handler
-  routes/
-    auth.js            register, login, refresh, logout, me
-    tasks.js           tasks CRUD
-    admin.js           admin-only example
-test/api.test.js       end-to-end tests
+  app.js                 Express app and middleware
+  server.js              Starts the HTTP server
+  config.js              Environment configuration
+  db.js                  SQLite connection and schema
+  middleware/            Authentication, validation, and errors
+  routes/                Auth, task, and admin endpoints
+public/                  Landing page and static assets
+test/api.test.js         API integration tests
 ```
 
-## Using PostgreSQL or MongoDB instead
-
-SQLite keeps this demo zero-setup. All database access lives in `src/db.js` and the `routes/` files, so switching to PostgreSQL (`pg`) or MongoDB (`mongoose`) means replacing those queries; the auth, validation and error-handling layers stay the same.
+I chose SQLite to keep local setup simple. If I need PostgreSQL or MongoDB later, the database queries in `src/db.js` and the route files are the parts to replace; the API's validation and authentication structure can stay.
 
 ## License
 
