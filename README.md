@@ -9,7 +9,7 @@ It's a small "tasks" app on purpose: the interesting part is the structure and s
 ## Features
 
 - **Auth**: register, login, `/me`, logout, refresh-token rotation (each refresh token works once)
-- **Password safety**: bcrypt hashing, 72-character limit handled, identical error for unknown email vs wrong password
+- **Password safety**: bcrypt hashing, UTF-8 password size limited to bcrypt's 72-byte maximum, identical error for unknown email vs wrong password
 - **Refresh tokens stored hashed** (SHA-256), so a leaked database cannot be used to log in
 - **Roles**: `user` and `admin` (the email set in `ADMIN_EMAIL` becomes admin on registration)
 - **Tasks CRUD** with pagination and a `done` filter; users can only access their own tasks
@@ -25,7 +25,7 @@ git clone https://github.com/<your-username>/node-jwt-rest-api.git
 cd node-jwt-rest-api
 npm install
 cp .env.example .env      # set the two JWT secrets (command inside the file)
-npm run dev
+npm start
 ```
 
 The API runs on `http://localhost:4000`. The SQLite database is created automatically in `./data/`.

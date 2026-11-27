@@ -45,6 +45,14 @@ test('register rejects bad input and duplicate emails', async () => {
   assert.equal(dup.status, 409);
 });
 
+test('register rejects passwords longer than bcrypt’s 72-byte limit', async () => {
+  const res = await request(app)
+    .post('/api/auth/register')
+    .send({ email: 'long-password@example.com', name: 'Long Password', password: 'é'.repeat(37) });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.details[0].field, 'password');
+});
+
 test('login succeeds with the right password and fails with the wrong one', async () => {
   await register('login@example.com');
   const ok = await request(app).post('/api/auth/login').send({ email: 'login@example.com', password: 'password123' });

@@ -26,7 +26,10 @@ const email = z.email().transform((value) => value.toLowerCase());
 const registerSchema = z.object({
   email,
   name: z.string().trim().min(1).max(80),
-  password: z.string().min(8, 'Password must be at least 8 characters').max(72), // 72 = bcrypt's limit
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Password must be at most 72 bytes'),
 });
 const loginSchema = z.object({ email, password: z.string().min(1) });
 const refreshSchema = z.object({ refreshToken: z.string().min(1) });
